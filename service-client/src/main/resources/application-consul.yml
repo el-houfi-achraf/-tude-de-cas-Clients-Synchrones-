@@ -1,0 +1,58 @@
+# ============================================
+# SERVICE CLIENT - Configuration Consul
+# ============================================
+# Activer avec: mvn spring-boot:run -Dspring.profiles.active=consul
+
+server:
+  port: 8081
+
+spring:
+  application:
+    name: SERVICE-CLIENT
+  cloud:
+    # Désactiver Eureka pour ce profil
+    discovery:
+      enabled: true
+    consul:
+      enabled: true
+      host: localhost
+      port: 8500
+      discovery:
+        service-name: SERVICE-CLIENT
+        # Health check via Actuator
+        health-check-path: /actuator/health
+        health-check-interval: 10s
+        # Préférer l'adresse IP
+        prefer-ip-address: true
+        # Instance ID unique
+        instance-id: ${spring.application.name}:${random.value}
+
+# Désactiver Eureka pour Consul
+eureka:
+  client:
+    enabled: false
+
+# Configuration Feign
+feign:
+  client:
+    config:
+      default:
+        connect-timeout: 5000
+        read-timeout: 5000
+        logger-level: basic
+
+# Actuator - Exposer les endpoints de monitoring
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+
+# Logging
+logging:
+  level:
+    com.example.serviceclient: INFO
+    org.springframework.cloud: INFO

@@ -1,0 +1,82 @@
+# Docker Compose - Étude de cas Clients Synchrones
+# Utilisation : docker-compose up -d
+
+version: '3.8'
+
+services:
+  # ========================================
+  # Consul (Alternative Discovery)
+  # ========================================
+  consul:
+    image: consul:1.15
+    container_name: consul
+    ports:
+      - "8500:8500"
+      - "8600:8600/udp"
+    command: agent -dev -ui -client=0.0.0.0
+    networks:
+      - microservices-net
+
+  # ========================================
+  # Eureka Server (Default Discovery)
+  # ========================================
+  eureka-server:
+    build:
+      context: ./eureka-server
+      dockerfile: Dockerfile
+    container_name: eureka-server
+    ports:
+      - "8761:8761"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    networks:
+      - microservices-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8761/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # ========================================
+  # Service Voiture
+  # ========================================
+  service-voiture:
+    build:
+      context: ./service-voiture
+      dockerfile: Dockerfile
+    container_name: service-voiture
+    ports:
+      - "8082:8082"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+    networks:
+      - microservices-net
+
+  # ========================================
+  # Service Client
+  # ========================================
+  service-client:
+    build:
+      context: ./service-client
+      dockerfile: Dockerfile
+    container_name: service-client
+    ports:
+      - "8081:8081"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+      service-voiture:
+        condition: service_started
+    networks:
+      - microservices-net
+
+networks:
+  microservices-net:
+    driver: bridge

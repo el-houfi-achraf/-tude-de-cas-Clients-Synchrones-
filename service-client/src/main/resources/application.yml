@@ -1,0 +1,58 @@
+# ============================================
+# SERVICE CLIENT - Configuration Eureka (par défaut)
+# ============================================
+
+server:
+  port: 8081
+
+spring:
+  application:
+    name: SERVICE-CLIENT
+  # Désactiver Consul par défaut (profil eureka)
+  cloud:
+    consul:
+      enabled: false
+
+# Configuration Eureka Client
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    # Rafraîchir le registre toutes les 5 secondes
+    registry-fetch-interval-seconds: 5
+  instance:
+    # Préférer l'adresse IP au hostname
+    prefer-ip-address: true
+    # Intervalle de heartbeat
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 10
+
+# Configuration Feign
+feign:
+  client:
+    config:
+      default:
+        # Timeout de connexion (ms)
+        connect-timeout: 5000
+        # Timeout de lecture (ms)
+        read-timeout: 5000
+        # Niveau de log
+        logger-level: basic
+
+# Actuator - Exposer les endpoints de monitoring
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+
+# Logging
+logging:
+  level:
+    com.example.serviceclient: INFO
+    org.springframework.cloud: INFO
+    # Décommenter pour debug Feign
+    # feign: DEBUG

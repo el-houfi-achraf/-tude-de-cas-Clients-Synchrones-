@@ -1,0 +1,49 @@
+# ============================================
+# SERVICE VOITURE - Configuration Eureka (par défaut)
+# ============================================
+
+server:
+  port: 8082
+
+spring:
+  application:
+    name: SERVICE-VOITURE
+  # Désactiver Consul par défaut (profil eureka)
+  cloud:
+    consul:
+      enabled: false
+
+# Configuration Eureka Client
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    # Rafraîchir le registre toutes les 5 secondes
+    registry-fetch-interval-seconds: 5
+  instance:
+    # Préférer l'adresse IP au hostname
+    prefer-ip-address: true
+    # Intervalle de heartbeat
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 10
+
+# Délai artificiel pour rendre les comparaisons plus visibles (en ms)
+# Mettre à 0 pour désactiver, 20-50 pour les tests
+voiture:
+  delay-ms: 20
+
+# Actuator - Exposer les endpoints de monitoring
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+
+# Logging
+logging:
+  level:
+    com.example.servicevoiture: INFO
+    org.springframework.cloud: INFO
