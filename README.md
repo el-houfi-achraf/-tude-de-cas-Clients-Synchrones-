@@ -27,7 +27,7 @@
 - [📈 Résultats et Analyse](#-résultats-et-analyse)
 
 ---
-
+![alt text](image.png)
 ## 🎯 Objectifs Pédagogiques
 
 À la fin de ce lab, vous serez capable de :
